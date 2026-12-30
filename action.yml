@@ -1,0 +1,26 @@
+name: capdelta
+description: Show what upgraded Python dependencies can newly do
+inputs:
+  lockfile:
+    description: uv.lock, poetry.lock or pinned requirements file
+    default: uv.lock
+  fail-on-new:
+    description: Fail the job when a package gains a capability
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: { python-version: "3.12" }
+    - shell: bash
+      env:
+        LOCKFILE: ${{ inputs.lockfile }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+        FAIL: ${{ inputs.fail-on-new }}
+      run: |
+        old="$RUNNER_TEMP/$(basename "$LOCKFILE")"
+        git show "$BASE:$LOCKFILE" > "$old"
+        status=0
+        PYTHONPATH="$GITHUB_ACTION_PATH/src" python -m capdelta --format markdown "$old" "$LOCKFILE" >> "$GITHUB_STEP_SUMMARY" || status=$?
+        if [ "$status" = 2 ]; then exit 2; fi
+        if [ "$status" = 1 ] && [ "$FAIL" = true ]; then exit 1; fi

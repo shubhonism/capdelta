@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "capdelta"
+version = "0.1.0"
+description = "See what a dependency upgrade can newly do, without running it"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["supply-chain-security", "pypi", "static-analysis", "dependencies"]
+
+[project.scripts]
+capdelta = "capdelta:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
