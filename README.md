@@ -14,6 +14,25 @@ capdelta old/uv.lock uv.lock      # every upgraded package
 
 Exit code `0`: nothing new. `1`: a capability appeared. `2`: something could not be checked.
 
+## Example
+
+```text
+$ capdelta litellm 1.115.1 1.116.0
+litellm 1.115.1 -> 1.116.0
+  [more] file-delete
+         litellm/proxy/prometheus_cleanup.py: shutil.rmtree
+  [more] network
+         litellm/llms/zoom_ai/realtime/handler.py: websockets.connect
+  [more] subprocess
+         litellm/llms/claude_subscription.py: asyncio.create_subprocess_exec
+         litellm/llms/claude_subscription.py: subprocess.run
+  (environment section trimmed)
+```
+
+`more` means the package already used that capability and now uses it in new places;
+`NEW` means it never did before. Across the latest upgrades of 60 popular packages,
+54 printed nothing at all.
+
 ## In CI
 
 ```yaml
